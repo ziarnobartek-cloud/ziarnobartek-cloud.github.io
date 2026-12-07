@@ -5,8 +5,8 @@
    ========================================================= */
 :root {
   --ink: #1b1b1b;
-  --paper: #ffffff;
-  --green: #8ab55a;
+  --paper: #f7f5ef;      /* lekko złamana biel */
+  --green: #6fb58a;      /* przyciski */
   --green-light: #b5d77a;
   --skin: #e0b97f;
   --navy: #1c2a4a;
@@ -17,7 +17,7 @@
   --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
 
   --header-h: 150px;
-  --line: 10px;          /* grubość linii pod headerem */
+  --line: 4px;           /* grubość linii pod headerem */
   --gutter: clamp(16px, 4vw, 64px);
 
   /* nieregularna ramka "rysowana ręcznie" */
@@ -147,39 +147,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   gap: 28px;
 }
 .menu li { filter: drop-shadow(0 12px 8px var(--shadow)); }
-.menu li:nth-child(1) { --shape: polygon(0 0, 100% 20%, 99% 80%, 0 100%); }
-.menu li:nth-child(2) { --shape: polygon(4% 0, 100% 4%, 99% 66%, 0 100%); }
-.menu li:nth-child(3) { --shape: polygon(0 26%, 98% 0, 100% 100%, 0 100%); }
-.menu li:nth-child(4) { --shape: polygon(1% 12%, 100% 0, 97% 56%, 0 100%); }
 
-/* przycisk = ciemna warstwa (obrys) + ::before (wypełnienie) */
+/* równe prostokąty */
 .menu-btn {
-  position: relative;
   display: grid;
   place-items: center;
   height: clamp(84px, 11vh, 120px);
   max-width: 520px;
   text-decoration: none;
-  background: var(--ink);
-  clip-path: var(--shape);
-}
-.menu-btn::before {
-  content: '';
-  position: absolute;
-  inset: 5px 6px 10px 5px;
   background: var(--green);
-  clip-path: var(--shape);
+  border: 4px solid var(--ink);
   transition: background .12s;
 }
 .menu-btn span {
-  position: relative;
   font-family: var(--font-display);
   font-size: clamp(28px, 3vw, 44px);
   letter-spacing: .14em;
   transition: color .12s;
 }
-.menu-btn:hover::before,
-.menu-btn:focus-visible::before { background: var(--ink); }
+.menu-btn:hover,
+.menu-btn:focus-visible { background: var(--ink); }
 .menu-btn:hover span,
 .menu-btn:focus-visible span { color: var(--paper); }
 .menu-btn:active { transform: translateY(2px); }
@@ -378,7 +365,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   max-height: 92vh;
   background: transparent;
 }
-.lightbox::backdrop { background: rgba(255, 255, 255, .92); }
+.lightbox::backdrop { background: color-mix(in srgb, var(--paper) 94%, transparent); }
 .lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border: 4px solid var(--ink); }
 .lightbox figcaption { text-align: center; margin-top: 8px; }
 .lightbox-close {
@@ -398,49 +385,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   gap: clamp(32px, 6vw, 120px);
   align-items: center;
 }
-.phone-drop {
+/* scena 3D z telefonem: js/three/phone-scene.js */
+.phone-stage {
   position: relative;
-  height: 520px;
-  max-width: 320px;
+  height: 480px;
+  width: 100%;
+  max-width: 440px;
 }
-.phone-drop .track {
-  position: absolute;
-  left: 30%;
-  top: 0;
-  bottom: 40px;
-  width: 3px;
-  background: var(--ink);
-}
-.phone-drop .phone {
-  position: absolute;
-  left: calc(30% + 30px);
-  bottom: 30px;
-  width: 140px;
-  animation: phone-fall 1.1s cubic-bezier(.5, 0, .75, 0) .3s both,
-             phone-ring .12s ease-in-out 1.5s 14 alternate;
-  transform-origin: 50% 90%;
-}
-.phone-drop .rings {
-  position: absolute;
-  left: calc(30% + 170px);
-  bottom: 110px;
-  width: 50px;
-  opacity: 0;
-  animation: rings-show .4s ease-out 1.5s 4 alternate;
-}
-@keyframes phone-fall {
-  0%   { transform: translateY(-460px) rotate(-25deg); }
-  80%  { transform: translateY(0) rotate(4deg); }
-  90%  { transform: translateY(-18px) rotate(-3deg); }
-  100% { transform: translateY(0) rotate(0); }
-}
-@keyframes phone-ring {
-  from { transform: rotate(-5deg); }
-  to   { transform: rotate(5deg); }
-}
-@keyframes rings-show {
-  to { opacity: 1; }
-}
+.phone-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.phone-stage.is-hovering { cursor: pointer; }
 
 .contact-list {
   list-style: none;
@@ -466,6 +419,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   align-items: start;
 }
 .about-photo {
+  position: relative;
   aspect-ratio: 3 / 4;
   border: 4px solid var(--ink);
   border-radius: var(--sketch-radius);
@@ -476,6 +430,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   overflow: hidden;
 }
 .about-photo img { width: 100%; height: 100%; object-fit: cover; }
+.about-photo canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .about h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: .08em; margin: 40px 0 12px; }
 .tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .tools li { border: 3px solid var(--ink); border-radius: var(--sketch-radius); padding: 4px 16px; }
@@ -497,7 +452,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    RESPONSYWNOŚĆ
    ========================================================= */
 @media (max-width: 900px) {
-  :root { --header-h: 120px; --line: 7px; }
+  :root { --header-h: 120px; --line: 3px; }
   .avatar { width: 52px; height: 52px; }
   .flag { width: 44px; height: 28px; }
   .landing { grid-template-columns: 1fr; padding-bottom: 90px; }
@@ -505,7 +460,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .stage { min-height: 380px; order: -1; }
   .no-ai { width: 52px; height: 52px; }
   .contact, .about { grid-template-columns: 1fr; }
-  .phone-drop { height: 360px; margin: 0 auto; }
+  .phone-stage { height: 340px; margin: 0 auto; }
   .tile.wide, .tile.big { grid-column: span 1; }
 }
 

@@ -4,17 +4,18 @@ Kontekst dla Claude w VS Code. Czytaj przed każdą zmianą.
 
 ## Stack
 - Czysty HTML + CSS + JS (ES modules). Bez frameworka i bez bundlera, dopóki właściciel nie poprosi.
-- Three.js 0.187.0 z CDN przez `<script type="importmap">` w `index.html` i `projekty.html`.
-  Zmiana wersji = zmiana w obu plikach.
+- Three.js 0.187.0 z CDN przez `<script type="importmap">` w `index.html`, `projekty.html`, `o-mnie.html`, `kontakt.html`.
+  Zmiana wersji = zmiana we wszystkich czterech.
+- Deploy: repo `ziarnobartek-cloud/ziarnobartek-cloud.github.io` (GitHub Pages, domena w `CNAME`: www.bartek3d.dev). Push na `main` = publikacja. Nie usuwać `CNAME`.
 - Uruchamianie: lokalny serwer (VS Code Live Server lub `npx serve .`). `file://` nie działa (moduły ES + ładowanie modeli).
 
 ## Struktura
 ```
 index.html            landing: menu + scena 3D (postać + kot)
-o-mnie.html           bio, narzędzia, CV
+o-mnie.html           model 3D głowy (viewer, placeholder "head"), bio, narzędzia, CV
 projekty.html         3 karty z podglądem 3D
 rysunki.html          galeria masonry + lightbox
-kontakt.html          dane kontaktowe + animacja telefonu (placeholder SVG/CSS)
+kontakt.html          dane kontaktowe + czerwony telefon 3D (js/three/phone-scene.js)
 css/style.css         cały CSS, zmienne w :root
 js/main.js            header, pasek podstron, menu boczne, język, dźwięk hover (wspólne)
 js/i18n.js            słownik PL/EN (STRINGS) + applyLang/setLang
@@ -24,8 +25,10 @@ js/three/landing-scene.js  konfiguracja ACTORS (modele na landingu), kamera, hov
 js/three/viewer.js    podgląd 3D w kartach (data-viewer, data-model, data-placeholder, data-height)
 js/three/actor.js     model albo placeholder, wspólny interfejs {update, setHover}
 js/three/loaders.js   GLB/FBX/OBJ, osobne pliki animacji, normalizacja skali
-js/three/placeholders.js  prymitywy z animacją proceduralną (postać, kot, robot, environment)
-js/three/toon.js      MeshToonMaterial, obrys inverted hull, cień-blob
+js/three/phone-scene.js   kontakt: telefon spada, dzwoni co 4 s, hover/tap = podniesienie słuchawki (PHONE = konfiguracja)
+js/three/lighting.js  wspólne światło: key/fill/rim + miękkie cienie (PCF) + ACES tone mapping
+js/three/placeholders.js  prymitywy z animacją proceduralną (postać, kot, robot, environment, phone, head)
+js/three/toon.js      litMat (MeshStandardMaterial, domyślny), toonMat (opcjonalny), obrys inverted hull, cień-blob
 assets/models|img|sfx pliki
 ```
 
@@ -37,6 +40,8 @@ assets/models|img|sfx pliki
 - Kolory/fonty tylko przez zmienne CSS z `:root`.
 - Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
 - Szanuj `prefers-reduced-motion`.
+- Przyciski menu na landingu: równe prostokąty (bez clip-path). Linia pod headerem cienka (`--line`).
+- Światłocień w 3D realistyczny (MeshStandardMaterial + `lighting.js`), NIE komiksowy/toon.
 
 ## Modele 3D
 - Format docelowy: **GLB**. FBX/OBJ działają, ale GLB jest mniejszy i szybszy.
@@ -56,8 +61,8 @@ assets/models|img|sfx pliki
    - interaktywny three.js jako nawigacja po umiejętnościach: background/environment design, storyboarding i kadrowanie, character design, modelowanie i retopologia, teksturowanie, rigging, animacja.
 3. Podstrony "Environment design" i "Projekt robota" w tym samym szablonie. Linki w kartach `projekty.html` (teraz `href="#"`).
 4. Sekcja wideo: docelowo 3-minutowa animacja (praca licencjacka); na razie kilka kilkusekundowych animacji pokazowych (`<video muted loop playsinline>` + poster).
-5. Prawdziwe dane w `kontakt.html`, zdjęcie i CV w `o-mnie.html`, rysunki w `js/rysunki.js`.
-6. Animacja telefonu w kontakcie: zamiana SVG na sprite sheet / wideo z przezroczystością / model 3D.
+5. Prawdziwe dane w `kontakt.html`, CV w `o-mnie.html`, rysunki w `js/rysunki.js`.
+6. Modele: głowa (`o-mnie.html` -> `data-model` na `.about-photo`), telefon (`PHONE.url` w `phone-scene.js`, klipy `ring` / `pickup`).
 7. Własny lettering z Procreate (SVG) zamiast fontu Patrick Hand SC w nazwisku i przyciskach.
 8. Optymalizacja: gltf-transform (Draco/Meshopt, KTX2), lazy loading modeli, preload hero modelu, meta OG, favicon.
 9. Deploy (GitHub Pages / Netlify / Cloudflare Pages).

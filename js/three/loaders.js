@@ -80,6 +80,7 @@ export function prepareMeshes(object, { toon = false, gradientMap = null } = {})
   object.traverse((child) => {
     if (!child.isMesh) return;
     child.castShadow = true;
+    child.receiveShadow = true;
     child.frustumCulled = false; // SkinnedMesh potrafi znikać przy animacji
     if (toon) {
       const swap = (m) => new THREE.MeshToonMaterial({

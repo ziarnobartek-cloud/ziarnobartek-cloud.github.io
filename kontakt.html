@@ -6,7 +6,16 @@
   <title>Bartłomiej Ziarno - 3D Artist</title>
   <meta name="description" content="Bartłomiej Ziarno - 3D artist. Portfolio: character design, environment design, rysunki.">
   <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/three/phone-scene.js"></script>
 </head>
 <body data-title-key="title.contact">
   <header id="site-header"></header>
@@ -15,20 +24,8 @@
     <nav class="subnav" data-title="nav.contact"></nav>
 
     <div class="contact">
-      <!-- Placeholder animacji spadającego telefonu (docelowo: sprite / wideo / model 3D) -->
-      <div class="phone-drop" aria-hidden="true">
-        <div class="track"></div>
-        <svg class="phone" viewBox="0 0 140 110" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M20 100 L30 50 Q32 42 40 42 H100 Q108 42 110 50 L120 100 Z" fill="#fff"/>
-          <path d="M8 34 Q10 12 70 12 Q130 12 132 34 L122 40 Q118 28 70 28 Q22 28 18 40 Z" fill="#fff"/>
-          <rect x="50" y="58" width="40" height="30" fill="#fff"/>
-          <path d="M60 58V88M70 58V88M80 58V88M50 68H90M50 78H90" stroke-width="2"/>
-          <path d="M120 70 q14 6 8 18 q-6 10 4 16" stroke-width="3"/>
-        </svg>
-        <svg class="rings" viewBox="0 0 50 60" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round">
-          <path d="M8 10 q10 10 0 20"/><path d="M22 4 q16 16 0 32"/>
-        </svg>
-      </div>
+      <!-- Telefon 3D (czerwony, ze słuchawką). Konfiguracja / podmiana modelu: js/three/phone-scene.js -->
+      <div class="phone-stage" data-phone-stage aria-hidden="true"></div>
 
       <!-- TODO: wpisz prawdziwe dane -->
       <ul class="contact-list">

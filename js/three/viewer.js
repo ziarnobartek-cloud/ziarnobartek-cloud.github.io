@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createActor } from './actor.js';
+import { setupRenderer, addLights } from './lighting.js';
 
 export async function mountViewer(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -11,12 +12,9 @@ export async function mountViewer(el) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c0, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(3, 5, 4);
-  scene.add(sun);
-
   const height = Number(el.dataset.height ?? 2);
+  setupRenderer(renderer);
+  addLights(scene, { size: Math.max(height, 1.5) });
   const actor = await createActor({
     url: el.dataset.model || null,
     placeholder: el.dataset.placeholder ?? 'character',

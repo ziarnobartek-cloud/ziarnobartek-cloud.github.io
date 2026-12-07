@@ -13,6 +13,11 @@ export function getGradientMap() {
   return gradientMap;
 }
 
+/** Zwykły materiał PBR: płynny, realistyczny światłocień. Domyślny dla placeholderów. */
+export function litMat(color, { map = null, roughness = 0.7, metalness = 0 } = {}) {
+  return new THREE.MeshStandardMaterial({ color, map, roughness, metalness });
+}
+
 export function toonMat(color, map = null) {
   return new THREE.MeshToonMaterial({ color, map, gradientMap: getGradientMap() });
 }

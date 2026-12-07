@@ -6,7 +6,16 @@
   <title>Bartłomiej Ziarno - 3D Artist</title>
   <meta name="description" content="Bartłomiej Ziarno - 3D artist. Portfolio: character design, environment design, rysunki.">
   <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/three/viewer.js"></script>
 </head>
 <body data-title-key="title.about">
   <header id="site-header"></header>
@@ -15,8 +24,8 @@
     <nav class="subnav" data-title="nav.about"></nav>
 
     <div class="about">
-      <!-- podmień na <img src="assets/img/me.jpg" alt="Bartłomiej Ziarno"> -->
-      <div class="about-photo" data-i18n="about.photo"></div>
+      <!-- Model 3D głowy. data-model: ścieżka do .glb (puste = placeholder) -->
+      <div class="about-photo" role="img" data-viewer data-placeholder="head" data-height="1.6" data-model="" data-i18n-attr="aria-label:about.head"></div>
       <div>
         <p data-i18n="about.bio"></p>
         <h2 data-i18n="about.tools"></h2>

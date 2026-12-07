@@ -3,13 +3,13 @@
 //   <span data-i18n="nav.about"></span>                  -> textContent
 //   <a data-i18n-attr="aria-label:nav.about;title:x">    -> atrybuty
 export const STRINGS = {
-  'title.home':      { pl: 'Bartłomiej Ziarno - 3D Artist', en: 'Bartłomiej Ziarno - 3D Artist' },
+  'title.home':      { pl: 'Bartłomiej Ziarno - Artysta 3D', en: 'Bartłomiej Ziarno - 3D Artist' },
   'title.about':     { pl: 'O mnie - Bartłomiej Ziarno', en: 'About - Bartłomiej Ziarno' },
   'title.projects':  { pl: 'Projekty - Bartłomiej Ziarno', en: 'Projects - Bartłomiej Ziarno' },
   'title.drawings':  { pl: 'Rysunki - Bartłomiej Ziarno', en: 'Drawings - Bartłomiej Ziarno' },
   'title.contact':   { pl: 'Kontakt - Bartłomiej Ziarno', en: 'Contact - Bartłomiej Ziarno' },
 
-  'role':            { pl: '3D Artist', en: '3D Artist' },
+  'role':            { pl: 'Artysta 3D', en: '3D Artist' },
 
   'nav.about':       { pl: 'O mnie', en: 'About me' },
   'nav.projects':    { pl: 'Projekty', en: 'Projects' },
@@ -33,7 +33,7 @@ export const STRINGS = {
   'contact.ig':      { pl: 'ig', en: 'ig' },
   'contact.li':      { pl: 'LinkedIn', en: 'LinkedIn' },
 
-  'about.photo':     { pl: 'zdjęcie', en: 'photo' },
+  'about.head':      { pl: 'Model 3D mojej głowy', en: '3D model of my head' },
   'about.bio':       {
     pl: 'TODO: krótki opis - kim jesteś, czym się zajmujesz, czego szukasz (praca, praktyki, zlecenia).',
     en: 'TODO: short bio - who you are, what you do, what you are looking for (job, internship, freelance).',

@@ -1,6 +1,7 @@
 // Scena na stronie głównej: postać dyplomowa + kot.
 import * as THREE from 'three';
 import { createActor } from './actor.js';
+import { setupRenderer, addLights } from './lighting.js';
 import { startPurr, stopPurr } from '../sfx.js';
 
 /* =========================================================
@@ -44,10 +45,8 @@ export async function initLandingScene(stage) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c0, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(3, 5, 4);
-  scene.add(sun);
+  setupRenderer(renderer);
+  addLights(scene, { size: 3 });
 
   const actors = await Promise.all(
     Object.entries(ACTORS).map(async ([name, cfg]) => {
