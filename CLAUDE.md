@@ -1,0 +1,63 @@
+# Portfolio - Bartłomiej Ziarno (3D Artist)
+
+Kontekst dla Claude w VS Code. Czytaj przed każdą zmianą.
+
+## Stack
+- Czysty HTML + CSS + JS (ES modules). Bez frameworka i bez bundlera, dopóki właściciel nie poprosi.
+- Three.js 0.187.0 z CDN przez `<script type="importmap">` w `index.html` i `projekty.html`.
+  Zmiana wersji = zmiana w obu plikach.
+- Uruchamianie: lokalny serwer (VS Code Live Server lub `npx serve .`). `file://` nie działa (moduły ES + ładowanie modeli).
+
+## Struktura
+```
+index.html            landing: menu + scena 3D (postać + kot)
+o-mnie.html           bio, narzędzia, CV
+projekty.html         3 karty z podglądem 3D
+rysunki.html          galeria masonry + lightbox
+kontakt.html          dane kontaktowe + animacja telefonu (placeholder SVG/CSS)
+css/style.css         cały CSS, zmienne w :root
+js/main.js            header, pasek podstron, menu boczne, język, dźwięk hover (wspólne)
+js/i18n.js            słownik PL/EN (STRINGS) + applyLang/setLang
+js/sfx.js             dźwięki (Web Audio; SFX_FILES = własne pliki)
+js/rysunki.js         lista DRAWINGS -> galeria
+js/three/landing-scene.js  konfiguracja ACTORS (modele na landingu), kamera, hover
+js/three/viewer.js    podgląd 3D w kartach (data-viewer, data-model, data-placeholder, data-height)
+js/three/actor.js     model albo placeholder, wspólny interfejs {update, setHover}
+js/three/loaders.js   GLB/FBX/OBJ, osobne pliki animacji, normalizacja skali
+js/three/placeholders.js  prymitywy z animacją proceduralną (postać, kot, robot, environment)
+js/three/toon.js      MeshToonMaterial, obrys inverted hull, cień-blob
+assets/models|img|sfx pliki
+```
+
+## Zasady
+- Każdy widoczny tekst przez i18n: `data-i18n="klucz"` (tekst) lub `data-i18n-attr="aria-label:klucz;data-tip:klucz"`. Nowy klucz = wpis PL i EN w `js/i18n.js`.
+- Teksty UI dosłowne i funkcjonalne. Bez sloganów, bez "marketingowych" podtytułów.
+- Elementy z hover-dźwiękiem dostają atrybut `data-sfx`.
+- Header i pasek podstron generuje `main.js`. Nowa podstrona: skopiuj `kontakt.html`, ustaw `data-title-key` na `<body>` i `data-title` na `<nav class="subnav">`, dodaj ją do `PAGES` w `main.js`.
+- Kolory/fonty tylko przez zmienne CSS z `:root`.
+- Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
+- Szanuj `prefers-reduced-motion`.
+
+## Modele 3D
+- Format docelowy: **GLB**. FBX/OBJ działają, ale GLB jest mniejszy i szybszy.
+- Podmiana na landingu: `ACTORS.character.url` / `ACTORS.cat.url` w `js/three/landing-scene.js`.
+- Nazwy klipów: `clips.idle` i `clips.hover` to fragmenty nazw (case-insensitive). Nazwy klipów wypisują się w konsoli (`[actor] ... klipy ->`).
+- Animacje w osobnych plikach (Mixamo / osobne take'i z Mayi): `animationFiles: { idle: '...fbx', wave: '...fbx' }`. Szkielet musi być ten sam co w modelu.
+- `height` w konfiguracji = docelowa wysokość; skala z Mayi (cm) normalizuje się sama.
+- Jeśli model się nie wczyta, aktor automatycznie wraca do placeholdera (ostrzeżenie w konsoli).
+- Obrys `addOutline` z `toon.js` NIE działa na SkinnedMesh. Dla animowanych modeli użyj `OutlineEffect` z `three/addons/effects/OutlineEffect.js` (obsługuje skinning) albo obrysu w shaderze (przesunięcie wzdłuż normalnej).
+
+## TODO (kolejność)
+1. Podmiana placeholderów na modele postaci i kota (GLB, klipy idle/wave, kot: idle + machanie ogonem).
+2. Podstrona projektu "Od szkicu do funkcjonalnego modelu 3D" (`projekt-postac.html`):
+   - rysunki techniczne 2D postaci,
+   - długi pasek PNG z procesem (szerokość strony),
+   - miniatury kolejnych etapów (szkic, blockout, sculpt, retopo, UV, tekstury, rig),
+   - interaktywny three.js jako nawigacja po umiejętnościach: background/environment design, storyboarding i kadrowanie, character design, modelowanie i retopologia, teksturowanie, rigging, animacja.
+3. Podstrony "Environment design" i "Projekt robota" w tym samym szablonie. Linki w kartach `projekty.html` (teraz `href="#"`).
+4. Sekcja wideo: docelowo 3-minutowa animacja (praca licencjacka); na razie kilka kilkusekundowych animacji pokazowych (`<video muted loop playsinline>` + poster).
+5. Prawdziwe dane w `kontakt.html`, zdjęcie i CV w `o-mnie.html`, rysunki w `js/rysunki.js`.
+6. Animacja telefonu w kontakcie: zamiana SVG na sprite sheet / wideo z przezroczystością / model 3D.
+7. Własny lettering z Procreate (SVG) zamiast fontu Patrick Hand SC w nazwisku i przyciskach.
+8. Optymalizacja: gltf-transform (Draco/Meshopt, KTX2), lazy loading modeli, preload hero modelu, meta OG, favicon.
+9. Deploy (GitHub Pages / Netlify / Cloudflare Pages).

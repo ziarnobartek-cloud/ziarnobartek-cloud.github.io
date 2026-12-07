@@ -1,0 +1,118 @@
+// Wspólny kod dla wszystkich stron: header, menu podstron, język, dźwięki.
+import { applyLang, getLang, setLang } from './i18n.js';
+import { initAudioUnlock, playClick } from './sfx.js';
+
+const ICONS = {
+  avatar: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+      <circle cx="50" cy="50" r="44"/>
+      <circle cx="50" cy="38" r="15"/>
+      <path d="M22 80c6-14 16-20 28-20s22 6 28 20"/>
+    </svg>`,
+  flagPL: `<svg viewBox="0 0 60 36"><rect x="2" y="2" width="56" height="32" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="2" y="18" width="56" height="16" fill="currentColor"/></svg>`,
+  flagEN: `<svg viewBox="0 0 60 36">
+      <defs><clipPath id="uk-clip"><rect x="2" y="2" width="56" height="32"/></clipPath></defs>
+      <g clip-path="url(#uk-clip)">
+        <rect x="0" y="0" width="60" height="36" fill="currentColor"/>
+        <path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="8"/>
+        <path d="M0 0L60 36M60 0L0 36" stroke="currentColor" stroke-width="3"/>
+        <path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="12"/>
+        <path d="M30 0V36M0 18H60" stroke="currentColor" stroke-width="6"/>
+      </g>
+      <rect x="2" y="2" width="56" height="32" fill="none" stroke="currentColor" stroke-width="3"/>
+    </svg>`,
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>`,
+  noAI: `<svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="42" fill="#fff" stroke="#c0392b" stroke-width="8"/>
+      <text x="50" y="64" text-anchor="middle" font-family="Patrick Hand SC, sans-serif" font-size="44" fill="currentColor">AI</text>
+      <path d="M21 21L79 79" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/>
+    </svg>`,
+};
+
+const PAGES = [
+  { href: 'o-mnie.html', key: 'nav.about' },
+  { href: 'projekty.html', key: 'nav.projects' },
+  { href: 'rysunki.html', key: 'nav.drawings' },
+  { href: 'kontakt.html', key: 'nav.contact' },
+];
+
+function renderHeader() {
+  const el = document.getElementById('site-header');
+  if (!el) return;
+  el.classList.add('site-header');
+  el.innerHTML = `
+    <a class="avatar" href="o-mnie.html" data-i18n-attr="aria-label:nav.about">${ICONS.avatar}</a>
+    <a class="brand" href="index.html">
+      <p class="brand-name">Bartłomiej Ziarno</p>
+      <p class="brand-role" data-i18n="role"></p>
+    </a>
+    <div class="lang">
+      <button class="flag" data-lang="pl" data-sfx data-i18n-attr="data-tip:lang.pl.tip;aria-label:lang.pl.tip">${ICONS.flagPL}</button>
+      <button class="flag" data-lang="en" data-sfx data-i18n-attr="data-tip:lang.en.tip;aria-label:lang.en.tip">${ICONS.flagEN}</button>
+    </div>`;
+
+  el.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang));
+  });
+}
+
+function renderNoAI() {
+  const badge = document.createElement('div');
+  badge.className = 'no-ai';
+  badge.setAttribute('role', 'img');
+  badge.dataset.i18nAttr = 'data-tip:noai;aria-label:noai';
+  badge.innerHTML = ICONS.noAI;
+  document.body.appendChild(badge);
+}
+
+// Pasek podstrony: <nav class="subnav" data-title="nav.projects"></nav>
+function renderSubnav() {
+  const nav = document.querySelector('.subnav');
+  if (!nav) return;
+  const current = location.pathname.split('/').pop();
+
+  nav.innerHTML = `
+    <a class="back-btn" href="index.html" data-sfx data-i18n-attr="aria-label:nav.back">${ICONS.back}</a>
+    <h1 class="page-title" data-i18n="${nav.dataset.title}"></h1>
+    <button class="burger" data-sfx aria-expanded="false" aria-controls="drawer" data-i18n-attr="aria-label:nav.menu">
+      <span></span><span></span><span></span>
+    </button>`;
+
+  const drawer = document.createElement('aside');
+  drawer.className = 'drawer';
+  drawer.id = 'drawer';
+  drawer.innerHTML = `
+    <button class="drawer-close" data-i18n-attr="aria-label:nav.close">&times;</button>
+    <ul>
+      ${PAGES.map((p) => `<li><a href="${p.href}" data-sfx data-i18n="${p.key}" ${p.href === current ? 'aria-current="page"' : ''}></a></li>`).join('')}
+    </ul>`;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'drawer-backdrop';
+  document.body.append(backdrop, drawer);
+
+  const burger = nav.querySelector('.burger');
+  const toggle = (open) => {
+    drawer.classList.toggle('is-open', open);
+    backdrop.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+  };
+  burger.addEventListener('click', () => toggle(true));
+  drawer.querySelector('.drawer-close').addEventListener('click', () => toggle(false));
+  backdrop.addEventListener('click', () => toggle(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+}
+
+// Dźwięk kliknięcia przy hoverze na wszystkim z atrybutem data-sfx
+function bindSfx() {
+  document.addEventListener('pointerover', (e) => {
+    const target = e.target.closest('[data-sfx]');
+    if (!target || target.contains(e.relatedTarget)) return;
+    playClick();
+  });
+}
+
+renderHeader();
+renderSubnav();
+renderNoAI();
+applyLang(getLang());
+initAudioUnlock();
+bindSfx();

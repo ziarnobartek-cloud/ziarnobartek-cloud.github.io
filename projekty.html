@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bartłomiej Ziarno - 3D Artist</title>
+  <meta name="description" content="Bartłomiej Ziarno - 3D artist. Portfolio: character design, environment design, rysunki.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/three/viewer.js"></script>
+</head>
+<body data-title-key="title.projects">
+  <header id="site-header"></header>
+
+  <main class="page">
+    <nav class="subnav" data-title="nav.projects"></nav>
+
+    <div class="cards">
+      <!-- data-model: ścieżka do modelu (.glb/.fbx/.obj). Puste = placeholder. -->
+      <a class="card" href="#" data-sfx>
+        <div class="card-frame" data-viewer data-placeholder="character" data-height="2.8" data-model=""></div>
+        <h2 class="card-title" data-i18n="projects.p1"></h2>
+      </a>
+      <a class="card" href="#" data-sfx>
+        <div class="card-frame" data-viewer data-placeholder="environment" data-height="1.4" data-model=""></div>
+        <h2 class="card-title" data-i18n="projects.p2"></h2>
+      </a>
+      <a class="card" href="#" data-sfx>
+        <div class="card-frame" data-viewer data-placeholder="robot" data-height="1.6" data-model=""></div>
+        <h2 class="card-title" data-i18n="projects.p3"></h2>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

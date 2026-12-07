@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bartłomiej Ziarno - 3D Artist</title>
+  <meta name="description" content="Bartłomiej Ziarno - 3D artist. Portfolio: character design, environment design, rysunki.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/rysunki.js"></script>
+</head>
+<body data-title-key="title.drawings">
+  <header id="site-header"></header>
+
+  <main class="page">
+    <nav class="subnav" data-title="nav.drawings"></nav>
+    <!-- Lista rysunków: js/rysunki.js -> DRAWINGS -->
+    <div class="gallery" data-gallery></div>
+  </main>
+
+  <dialog class="lightbox" data-lightbox>
+    <button class="lightbox-close" data-i18n-attr="aria-label:nav.close">&times;</button>
+    <figure><img src="" alt=""><figcaption></figcaption></figure>
+  </dialog>
+</body>
+</html>
