@@ -41,7 +41,7 @@ assets/models|img|sfx pliki
 - Elementy z hover-dźwiękiem dostają atrybut `data-sfx`.
 - Header i pasek podstron generuje `main.js`. Nowa podstrona: skopiuj `kontakt.html`, ustaw `data-title-key` na `<body>` i `data-title` na `<nav class="subnav">`, dodaj ją do `PAGES` w `main.js`.
 - Kolory/fonty tylko przez zmienne CSS z `:root`.
-- Fonty (Google Fonts): nazwisko w headerze = Climate Crisis (`--font-name`), cała reszta = DM Sans (`--font-display`, `--font-body`).
+- Fonty (Google Fonts): nazwisko w headerze, menu landingu i tytuły podstron = Climate Crisis (`--font-name`), ZAWSZE WIELKIMI LITERAMI (text-transform), cała reszta = DM Sans (`--font-display`, `--font-body`).
 - Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
 - Szanuj `prefers-reduced-motion`.
 - Przyciski: nowoczesne, kolor `--green` = kolor pasków na bluzie Jurka, czarny tekst, zaokrąglone, miękki cień, BEZ grubych czarnych ramek.
