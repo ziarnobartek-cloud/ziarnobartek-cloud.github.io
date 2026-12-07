@@ -22,6 +22,7 @@ const ACTORS = {
     shadow: [1.6, 0.7],
   },
   cat: {
+    hidden: true,                 // na razie ukryty; false = kot wraca na scenę
     url: null,                    // np. 'assets/models/kot.glb'
     animationFiles: null,
     placeholder: 'cat',
@@ -82,7 +83,7 @@ export async function initLandingScene(stage) {
   addLights(scene, { size: 3 });
 
   const actors = await Promise.all(
-    Object.entries(ACTORS).map(async ([name, cfg]) => {
+    Object.entries(ACTORS).filter(([, cfg]) => !cfg.hidden).map(async ([name, cfg]) => {
       const actor = await createActor(cfg);
       actor.name = name;
       actor.onHover = cfg.onHover;
@@ -96,6 +97,15 @@ export async function initLandingScene(stage) {
   const aim = VIEW.lookAt === 'eyes' && character
     ? findEyes(character, ACTORS.character.height)
     : VIEW.target;
+
+  // stopy i czubek głowy Jurka (z hitboxa, poza animacją) -> do wyśrodkowania go w pionie
+  let feet = null, head = null;
+  if (character) {
+    const box = new THREE.Box3().setFromObject(character.hitbox);
+    const mid = box.getCenter(new THREE.Vector3());
+    feet = new THREE.Vector3(mid.x, box.min.y, mid.z);
+    head = new THREE.Vector3(mid.x, box.max.y, mid.z);
+  }
 
   // --- dopasowanie kamery do rozmiaru kontenera ---
   function resize() {
@@ -115,12 +125,26 @@ export async function initLandingScene(stage) {
     camera.position.y += VIEW.shift.up * STEP;
     camera.lookAt(aim);
 
-    // Oś kamery zostaje na oczach, ale kadr przesuwamy (lens shift), żeby środek sceny
-    // był w środku obrazu: postacie nie zjeżdżają na dół, kot nie wypada z kadru.
+    // Oś kamery zostaje na oczach, ale kadr przesuwamy (lens shift):
+    //   poziomo: środek sceny (VIEW.target) w środku obrazu,
+    //   pionowo: Jurek wyśrodkowany, tyle samo miejsca nad głową co pod stopami.
+    // Jeśli Jurek zajmuje więcej niż FILL wysokości, kamera lekko się oddala (zoom < 1).
+    const FILL = 0.8;
+    camera.zoom = 1;
     camera.clearViewOffset();
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const c = VIEW.target.clone().project(camera);
-    camera.setViewOffset(w, h, (c.x * w) / 2, (-c.y * h) / 2, w, h);
+    let cy = c.y;
+    let zoom = 1;
+    if (feet && head) {
+      const yf = feet.clone().project(camera).y;
+      const yh = head.clone().project(camera).y;
+      cy = (yf + yh) / 2;
+      zoom = Math.min(1, (2 * FILL) / Math.abs(yh - yf));
+    }
+    camera.zoom = zoom;
+    camera.setViewOffset(w, h, (c.x * zoom * w) / 2, (-cy * zoom * h) / 2, w, h);
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage);

@@ -4,6 +4,8 @@
    ZMIENNE
    ========================================================= */
 :root {
+  /* zawsze jasny motyw: wyłącza automatyczny tryb ciemny przeglądarek (Chrome/Samsung na telefonach) */
+  color-scheme: only light;
   --ink: #1b1b1b;
   --paper: #f8f4e4;      /* złamana biel w stronę żółtego */
   --green: #8cc063;      /* przyciski: paski z bluzy Jurka, mocniej nasycone */
@@ -11,7 +13,7 @@
   /* tło: lekki gradient "studyjny": ciepła biel u góry, cieplejsza i ciemniejsza podłoga */
   --bg-gradient:
     radial-gradient(ellipse 70% 55% at 62% 42%, rgba(255, 252, 236, .75), rgba(255, 252, 236, 0) 70%),
-    linear-gradient(180deg, #fcf8e8 0%, #f5eed6 55%, #e3d9b9 100%);
+    linear-gradient(180deg, #fcf8e8 0%, #f4efdc 55%, #e2ddcb 100%);
   --green-light: #b5d77a;
   --skin: #e0b97f;
   --navy: #1c2a4a;
@@ -159,13 +161,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 0 var(--gutter);
 }
 
+.landing > nav {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .menu {
   list-style: none;
   margin: 0;
-  /* lewy padding = przyciski zaczynają się tam, gdzie tytuł na podstronie -> animacja w pionie */
-  padding: clamp(56px, 13vh, 170px) 0 64px calc(var(--circle) + var(--subnav-gap));
+  /* lewy padding = przyciski zaczynają się tam, gdzie tytuł na podstronie -> animacja w pionie.
+     Przyciski wyśrodkowane w pionie w obszarze pod headerem. */
+  padding: 32px 0 32px calc(var(--circle) + var(--subnav-gap));
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 20px;
 }
 /* równe prostokąty, bez ramek: pełny kolor, zaokrąglenie, miękki cień */

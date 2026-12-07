@@ -44,7 +44,9 @@ assets/models|img|sfx pliki
 - Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
 - Szanuj `prefers-reduced-motion`.
 - Przyciski: nowoczesne, kolor `--green` = kolor pasków na bluzie Jurka, czarny tekst, zaokrąglone, miękki cień, BEZ grubych czarnych ramek.
-- Tło: bardzo lekki ciepły gradient `--bg-gradient` (na `html`), sugeruje przestrzeń. Linia pod headerem cienka (`--line`).
+- Tło: bardzo lekki ciepły gradient `--bg-gradient` (na `html`), sugeruje przestrzeń.
+- Zawsze jasny motyw: `color-scheme: only light` w CSS + `<meta name="color-scheme" content="only light">` w każdym HTML (wyłącza auto-dark w przeglądarkach na telefonach).
+- Landing: przyciski i Jurek wyśrodkowani w pionie (Jurek przez lens shift + zoom w `landing-scene.js`). Kot ukryty (`ACTORS.cat.hidden`). Linia pod headerem cienka (`--line`).
 - Światłocień w 3D realistyczny (MeshStandardMaterial + `lighting.js`), NIE komiksowy/toon.
 
 ## Modele 3D
