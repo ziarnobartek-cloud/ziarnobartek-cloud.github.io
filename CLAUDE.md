@@ -21,6 +21,9 @@ js/main.js            header, pasek podstron, menu boczne, język, dźwięk hove
 js/i18n.js            słownik PL/EN (STRINGS) + applyLang/setLang
 js/sfx.js             dźwięki (Web Audio; SFX_FILES = własne pliki)
 js/rysunki.js         lista DRAWINGS -> galeria
+js/menu-transition.js landing: klik w przycisk -> reszta znika, pozycja przycisku do sessionStorage ('menuFly'), przejście na podstronę.
+                      Na podstronie tytuł (= zielony przycisk, .page-title) podjeżdża z tej pozycji z lekkim przejechaniem i powrotem
+                      (main.js -> flyInTitle), potem pojawia się treść. Każda podstrona ma w <head> skrypt ustawiający html.fly-in.
 js/three/landing-scene.js  konfiguracja ACTORS (modele na landingu), kamera, hover
 js/three/viewer.js    podgląd 3D w kartach (data-viewer, data-model, data-placeholder, data-height)
 js/three/actor.js     model albo placeholder, wspólny interfejs {update, setHover}

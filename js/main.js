@@ -101,6 +101,44 @@ function renderSubnav() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
 }
 
+// Wejście z landingu: tytuł startuje tam, gdzie był kliknięty przycisk (zapis w sessionStorage
+// z js/menu-transition.js), podjeżdża na swoje miejsce z lekkim przejechaniem i powrotem,
+// a potem pojawia się reszta strony.
+const FLY_KEY = 'menuFly';
+const FLY_MS = 720;
+const PUSHBACK_PX = 8; // o ile tytuł przejeżdża ponad swoje miejsce przed powrotem
+
+function flyInTitle() {
+  const root = document.documentElement;
+  const done = () => root.classList.remove('fly-in');
+  const title = document.querySelector('.subnav .page-title');
+
+  let data = null;
+  try {
+    data = JSON.parse(sessionStorage.getItem(FLY_KEY));
+    sessionStorage.removeItem(FLY_KEY);
+  } catch { /* brak storage */ }
+
+  const current = location.pathname.split('/').pop();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!title || !data || data.page !== current || Date.now() - data.t > 5000 || reduce) { done(); return; }
+
+  const r = title.getBoundingClientRect();
+  // tylko w pionie: przyciski na landingu stoją w tej samej osi X co tytuł (CSS --content-left)
+  const from = `translate(0, ${data.top - r.top}px)`;
+  const anim = title.animate(
+    [
+      // płynny start i rozpędzenie (ease-in-out), lekkie przejechanie ponad miejsce...
+      { transform: from, width: `${data.width}px`, easing: 'cubic-bezier(.5, 0, .2, 1)' },
+      { transform: `translate(0, ${-PUSHBACK_PX}px)`, width: `${r.width}px`, offset: 0.8, easing: 'cubic-bezier(.35, 0, .35, 1)' },
+      // ...i miękki powrót na miejsce
+      { transform: 'translate(0, 0)', width: `${r.width}px` },
+    ],
+    { duration: FLY_MS },
+  );
+  anim.finished.then(done, done);
+}
+
 // Dźwięk kliknięcia przy hoverze na wszystkim z atrybutem data-sfx
 function bindSfx() {
   document.addEventListener('pointerover', (e) => {
@@ -114,5 +152,6 @@ renderHeader();
 renderSubnav();
 renderNoAI();
 applyLang(getLang());
+flyInTitle();
 initAudioUnlock();
 bindSfx();

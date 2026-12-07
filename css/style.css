@@ -25,6 +25,16 @@
   --line: 4px;           /* grubość linii pod headerem */
   --gutter: clamp(16px, 4vw, 64px);
 
+  /* Trzy kółka po lewej (avatar, strzałka powrotu, znaczek AI): jeden rozmiar, jedna oś pionowa.
+     --circle = średnica kółka. SVG avatara i AI rysują okrąg na ~93% swojego pola,
+     więc ich pole jest odpowiednio większe i przesunięte, żeby środki i obrysy się zgadzały. */
+  --circle: 56px;
+  --circle-svg: calc(var(--circle) * 1.075);
+  --circle-axis: calc(var(--gutter) + var(--circle) / 2);   /* środek kółek w osi X */
+  --subnav-gap: 24px;
+  /* lewa krawędź tytułów/przycisków: za kółkiem + odstęp */
+  --content-left: calc(var(--gutter) + var(--circle) + var(--subnav-gap));
+
   /* nieregularna ramka "rysowana ręcznie" */
   --sketch-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
 }
@@ -76,8 +86,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .avatar {
   justify-self: start;
   display: block;
-  width: 72px;
-  height: 72px;
+  width: var(--circle-svg);
+  height: var(--circle-svg);
+  margin-left: calc((var(--circle) - var(--circle-svg)) / 2);
   transition: transform .2s;
 }
 .avatar:hover { transform: rotate(-8deg) scale(1.05); }
@@ -151,7 +162,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .menu {
   list-style: none;
   margin: 0;
-  padding: clamp(32px, 8vh, 120px) 0 64px;
+  /* lewy padding = przyciski zaczynają się tam, gdzie tytuł na podstronie -> animacja w pionie */
+  padding: clamp(56px, 13vh, 170px) 0 64px calc(var(--circle) + var(--subnav-gap));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -165,7 +177,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   text-decoration: none;
   color: var(--ink);
   background: var(--green);
-  border-radius: 12px;
+  border-radius: 22px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
   transition: background .18s, transform .18s, box-shadow .18s;
 }
@@ -174,13 +186,30 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: clamp(28px, 3vw, 42px);
   letter-spacing: .14em;
 }
+/* hover: lekkie "wciśnięcie" w dół, cień mniejszy i bliższy */
 .menu-btn:hover,
 .menu-btn:focus-visible {
   background: var(--green-dark);
-  transform: translateY(-3px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .08), 0 14px 26px -10px rgba(60, 90, 40, .55);
+  transform: translateY(3px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 4px 10px -6px rgba(60, 90, 40, .5);
 }
-.menu-btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+.menu-btn:active { transform: translateY(5px); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+/* przejście po kliknięciu (js/menu-transition.js) */
+.landing.is-leaving .menu li:not(.is-chosen),
+.landing.is-leaving .stage,
+.landing.is-leaving ~ .no-ai {
+  opacity: 0;
+  transition: opacity .16s ease;
+  pointer-events: none;
+}
+/* wybrany przycisk: bez efektu hover, żeby stał dokładnie tam, skąd startuje tytuł na podstronie */
+.menu li.is-chosen .menu-btn {
+  transition: none;
+  transform: none;
+  background: var(--green);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
+}
 
 .stage {
   position: relative;
@@ -200,10 +229,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================= */
 .no-ai {
   position: absolute;
-  left: 20px;
+  left: calc(var(--circle-axis) - var(--circle-svg) / 2);
   bottom: 20px;
-  width: 72px;
-  height: 72px;
+  width: var(--circle-svg);
+  height: var(--circle-svg);
   z-index: 20;
 }
 .no-ai svg { width: 100%; height: 100%; }
@@ -214,40 +243,46 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    PODSTRONY: pasek z tytułem
    ========================================================= */
 .page {
+  /* bez max-width/centrowania: lewa krawędź musi być ta sama co w headerze (oś kółek) */
   padding: 40px var(--gutter) 120px;
-  max-width: 1600px;
-  margin: 0 auto;
 }
 
 .subnav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--subnav-gap);
   margin-bottom: clamp(40px, 8vh, 110px);
 }
 .back-btn {
-  width: 56px;
-  height: 56px;
+  width: var(--circle);
+  height: var(--circle);
   flex: none;
   border: 4px solid var(--ink);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition: background .12s, color .12s;
+  transition: background .12s, color .12s, opacity .35s ease;
 }
 .back-btn:hover { background: var(--ink); color: var(--paper); }
 .back-btn svg { width: 28px; height: 28px; }
 
+/* Tytuł podstrony = ten sam zielony przycisk co na landingu (przycisk "zamienia się" w tytuł).
+   Wymiary i typografia muszą zgadzać się z .menu-btn, żeby przejście było płynne. */
 .page-title {
   margin: 0;
-  padding: 6px 48px 10px;
+  flex: 0 1 420px;
+  min-width: 0;
+  height: clamp(60px, 8vh, 84px);
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(36px, 4vw, 60px);
-  letter-spacing: .12em;
-  border-left: 5px solid var(--ink);
-  border-right: 5px solid var(--ink);
-  border-bottom: 3px solid var(--ink);
+  font-size: clamp(28px, 3vw, 42px);
+  letter-spacing: .14em;
+  white-space: nowrap;
 }
 
 .burger {
@@ -257,7 +292,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: grid;
   align-content: center;
   gap: 8px;
+  transition: opacity .35s ease;
 }
+
+/* Wejście z landingu: tytuł podjeżdża (js/main.js -> flyInTitle), reszta strony pojawia się po nim.
+   Klasę html.fly-in ustawia mały skrypt w <head> każdej podstrony. */
+.page > :not(.subnav),
+.no-ai { transition: opacity .35s ease; }
+html.fly-in .page > :not(.subnav),
+html.fly-in .back-btn,
+html.fly-in .burger,
+html.fly-in .no-ai { opacity: 0; }
 .burger span {
   display: block;
   height: 6px;
@@ -466,12 +511,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================= */
 @media (max-width: 900px) {
   :root { --header-h: 120px; --line: 3px; }
-  .avatar { width: 52px; height: 52px; }
+  :root { --circle: 48px; }
   .flag { width: 44px; height: 28px; }
   .landing { grid-template-columns: 1fr; padding-bottom: 90px; }
   .menu { padding-top: 16px; }
   .stage { min-height: 380px; order: -1; }
-  .no-ai { width: 52px; height: 52px; }
   .contact, .about { grid-template-columns: 1fr; }
   .phone-stage { height: 340px; margin: 0 auto; }
   .tile.wide, .tile.big { grid-column: span 1; }
@@ -481,7 +525,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .site-header { grid-template-columns: auto 1fr auto; gap: 8px; }
   .brand-name { letter-spacing: .05em; }
   .lang { gap: 10px; }
-  .page-title { padding: 4px 20px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
