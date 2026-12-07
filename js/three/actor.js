@@ -51,8 +51,10 @@ function placeholderImpl(cfg) {
 }
 
 async function modelImpl(cfg) {
-  const { object, animations } = await loadModel(cfg.url, { mtl: cfg.mtl });
-  const extra = cfg.animationFiles ? await loadAnimationFiles(cfg.animationFiles) : [];
+  const [{ object, animations }, extra] = await Promise.all([
+    loadModel(cfg.url, { mtl: cfg.mtl, textures: cfg.textures }),
+    cfg.animationFiles ? loadAnimationFiles(cfg.animationFiles) : [],
+  ]);
   const clips = [...animations, ...extra];
 
   prepareMeshes(object, { toon: cfg.toon, gradientMap: getGradientMap() });
@@ -82,27 +84,24 @@ async function modelImpl(cfg) {
   idle.play();
 
   const hover = hoverClip && hoverClip !== idleClip ? mixer.clipAction(hoverClip) : null;
-  let busy = false;
-
-  if (hover) {
-    hover.setLoop(THREE.LoopOnce, 1);
-    hover.clampWhenFinished = true;
-    mixer.addEventListener('finished', (e) => {
-      if (e.action !== hover) return;
-      idle.reset().play();
-      hover.crossFadeTo(idle, 0.4, false);
-      busy = false;
-    });
-  }
+  // Klip hover gra w pętli przez cały czas hovera i kończy się od razu po zjechaniu myszką.
+  if (hover) hover.setLoop(THREE.LoopRepeat, Infinity);
+  let active = false;
 
   return {
     object,
     update(dt) { mixer.update(dt); },
     setHover(on) {
-      if (!on || !hover || busy) return;
-      busy = true;
-      hover.reset().play();
-      idle.crossFadeTo(hover, 0.3, false);
+      if (!hover || on === active) return;
+      active = on;
+      if (on) {
+        hover.reset().play();
+        idle.crossFadeTo(hover, 0.25, false);
+      } else {
+        idle.enabled = true;
+        idle.play();
+        hover.crossFadeTo(idle, 0.15, false);
+      }
     },
   };
 }

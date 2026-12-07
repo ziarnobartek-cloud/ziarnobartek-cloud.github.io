@@ -9,13 +9,15 @@ import { startPurr, stopPurr } from '../sfx.js';
    ========================================================= */
 const ACTORS = {
   character: {
-    url: null,                    // np. 'assets/models/postac.glb' lub '.fbx'
-    animationFiles: null,         // np. { idle: 'assets/models/postac_idle.fbx', wave: 'assets/models/postac_wave.fbx' }
+    // Jurek: model + idle z Mixamo, machanie z osobnego pliku (ten sam szkielet)
+    url: 'assets/models/jurek_idle.fbx',
+    animationFiles: { wave: 'assets/models/jurek_waving.fbx' },
+    textures: { 'initialShadingGroup-Kolor.png': 'assets/models/jurek_kolor.jpg' },
     placeholder: 'character',
     height: 2.8,
     position: [0.9, 0, 0],
     rotationY: -0.2,
-    clips: { idle: 'idle', hover: 'wave' },
+    clips: { idle: 'mixamo', hover: 'wave' }, // klip idle z Mixamo nazywa się "mixamo.com"; wave w pętli podczas hovera
     toon: false,
     shadow: [1.6, 0.7],
   },
@@ -33,7 +35,38 @@ const ACTORS = {
   },
 };
 
-const VIEW = { width: 4.6, height: 3.4, target: new THREE.Vector3(-0.1, 1.45, 0) };
+// Kamera. Postacie się nie obracają, tylko kamera.
+//   orbit: obrót wokół środka sceny (+ = w prawo), lift: wysokość nad środkiem sceny
+//   shift: przesunięcie kamery w "krokach" (1 krok = STEP jednostek sceny; postać ma 2.8 = ok. 1.8 m)
+//   lookAt: 'eyes' = kamera celuje prosto w oczy Jurka; null = w środek sceny (target)
+const STEP = 1.0;
+const VIEW = {
+  width: 4.6,
+  height: 3.4,
+  target: new THREE.Vector3(-0.1, 1.45, 0),
+  orbit: 0.35 + THREE.MathUtils.degToRad(2),
+  lift: 0.4,
+  shift: { right: 0.5, up: 1 },
+  lookAt: 'eyes',
+};
+
+// Oczy: między kością głowy a czubkiem głowy (Mixamo); bez szkieletu = 90% wysokości postaci.
+function findEyes(actor, fallbackHeight) {
+  actor.container.updateMatrixWorld(true);
+  let head = null, top = null;
+  actor.container.traverse((o) => {
+    if (!o.isBone) return;
+    const n = o.name.toLowerCase();
+    if (n.endsWith('headtop_end')) top = o;
+    else if (n.endsWith('head')) head = o;
+  });
+  if (head && top) {
+    const a = head.getWorldPosition(new THREE.Vector3());
+    const b = top.getWorldPosition(new THREE.Vector3());
+    return a.lerp(b, 0.4);
+  }
+  return actor.container.localToWorld(new THREE.Vector3(0, fallbackHeight * 0.9, 0));
+}
 
 /* ========================================================= */
 
@@ -59,6 +92,11 @@ export async function initLandingScene(stage) {
     }),
   );
 
+  const character = actors.find((a) => a.name === 'character');
+  const aim = VIEW.lookAt === 'eyes' && character
+    ? findEyes(character, ACTORS.character.height)
+    : VIEW.target;
+
   // --- dopasowanie kamery do rozmiaru kontenera ---
   function resize() {
     const w = stage.clientWidth;
@@ -67,8 +105,22 @@ export async function initLandingScene(stage) {
     camera.aspect = w / h;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dist = Math.max(VIEW.height / 2 / tan, VIEW.width / 2 / (tan * camera.aspect));
-    camera.position.set(VIEW.target.x, VIEW.target.y + 0.4, VIEW.target.z + dist);
-    camera.lookAt(VIEW.target);
+    const right = new THREE.Vector3(Math.cos(VIEW.orbit), 0, -Math.sin(VIEW.orbit)); // prawo ekranu
+    camera.position.set(
+      VIEW.target.x + Math.sin(VIEW.orbit) * dist,
+      VIEW.target.y + VIEW.lift,
+      VIEW.target.z + Math.cos(VIEW.orbit) * dist,
+    );
+    camera.position.addScaledVector(right, VIEW.shift.right * STEP);
+    camera.position.y += VIEW.shift.up * STEP;
+    camera.lookAt(aim);
+
+    // Oś kamery zostaje na oczach, ale kadr przesuwamy (lens shift), żeby środek sceny
+    // był w środku obrazu: postacie nie zjeżdżają na dół, kot nie wypada z kadru.
+    camera.clearViewOffset();
+    camera.updateMatrixWorld();
+    const c = VIEW.target.clone().project(camera);
+    camera.setViewOffset(w, h, (c.x * w) / 2, (-c.y * h) / 2, w, h);
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage);

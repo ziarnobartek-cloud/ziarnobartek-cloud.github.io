@@ -40,7 +40,8 @@ assets/models|img|sfx pliki
 - Kolory/fonty tylko przez zmienne CSS z `:root`.
 - Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
 - Szanuj `prefers-reduced-motion`.
-- Przyciski menu na landingu: równe prostokąty (bez clip-path). Linia pod headerem cienka (`--line`).
+- Przyciski: nowoczesne, kolor `--green` = kolor pasków na bluzie Jurka, czarny tekst, zaokrąglone, miękki cień, BEZ grubych czarnych ramek.
+- Tło: bardzo lekki ciepły gradient `--bg-gradient` (na `html`), sugeruje przestrzeń. Linia pod headerem cienka (`--line`).
 - Światłocień w 3D realistyczny (MeshStandardMaterial + `lighting.js`), NIE komiksowy/toon.
 
 ## Modele 3D
@@ -53,7 +54,7 @@ assets/models|img|sfx pliki
 - Obrys `addOutline` z `toon.js` NIE działa na SkinnedMesh. Dla animowanych modeli użyj `OutlineEffect` z `three/addons/effects/OutlineEffect.js` (obsługuje skinning) albo obrysu w shaderze (przesunięcie wzdłuż normalnej).
 
 ## TODO (kolejność)
-1. Podmiana placeholderów na modele postaci i kota (GLB, klipy idle/wave, kot: idle + machanie ogonem).
+1. Postać (Jurek) podpięta: `assets/models/jurek_idle.fbx` (model + idle z Mixamo), `jurek_waving.fbx` (machanie w pętli przez cały hover, koniec od razu po zjechaniu myszką; kamera obrócona w prawo `VIEW.orbit`, postaci nie obracamy), tekstura `jurek_kolor.jpg` (ścieżki tekstur z FBX przepisuje `textures` w konfiguracji). Do zrobienia: kot; docelowo konwersja Jurka do GLB (mniejszy plik).
 2. Podstrona projektu "Od szkicu do funkcjonalnego modelu 3D" (`projekt-postac.html`):
    - rysunki techniczne 2D postaci,
    - długi pasek PNG z procesem (szerokość strony),

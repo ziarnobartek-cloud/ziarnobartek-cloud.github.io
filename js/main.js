@@ -23,7 +23,7 @@ const ICONS = {
   back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>`,
   noAI: `<svg viewBox="0 0 100 100">
       <circle cx="50" cy="50" r="42" fill="#fff" stroke="#c0392b" stroke-width="8"/>
-      <text x="50" y="64" text-anchor="middle" font-family="Patrick Hand SC, sans-serif" font-size="44" fill="currentColor">AI</text>
+      <text x="50" y="70" text-anchor="middle" font-family="Patrick Hand SC, sans-serif" font-size="60" fill="currentColor">AI</text>
       <path d="M21 21L79 79" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/>
     </svg>`,
 };
