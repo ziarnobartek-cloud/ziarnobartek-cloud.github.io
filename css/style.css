@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Patrick+Hand+SC&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Climate+Crisis&family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&display=swap');
 
 /* =========================================================
    ZMIENNE
@@ -20,18 +20,22 @@
   --cat: #8a5a3b;
   --shadow: rgba(0, 0, 0, 0.18);
 
-  --font-display: 'Patrick Hand SC', 'Comic Sans MS', cursive;
-  --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --font-name: 'Climate Crisis', 'Arial Black', sans-serif;   /* tylko "Bartłomiej Ziarno" w headerze */
+  --font-display: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+  /* menu na landingu i tytuł podstrony (muszą być identyczne) */
+  --title-size: clamp(32px, 3.6vw, 58px);
+  --title-pad: .08em .3em .02em;
 
   --header-h: 150px;
   --line: 4px;           /* grubość linii pod headerem */
   --gutter: clamp(16px, 4vw, 64px);
 
   /* Trzy kółka po lewej (avatar, strzałka powrotu, znaczek AI): jeden rozmiar, jedna oś pionowa.
-     --circle = średnica kółka. SVG avatara i AI rysują okrąg na ~93% swojego pola,
-     więc ich pole jest odpowiednio większe i przesunięte, żeby środki i obrysy się zgadzały. */
+     --circle = średnica kółka, --ring = grubość obrysu (ta sama dla obwódki i kresek w środku).
+     Obwódka zawsze z CSS (.ring), SVG rysuje tylko zawartość. Bez tła. */
   --circle: 56px;
-  --circle-svg: calc(var(--circle) * 1.075);
+  --ring: 4px;
   --circle-axis: calc(var(--gutter) + var(--circle) / 2);   /* środek kółek w osi X */
   --subnav-gap: 24px;
   /* lewa krawędź tytułów/przycisków: za kółkiem + odstęp */
@@ -85,24 +89,34 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-bottom: var(--line) solid var(--ink);
 }
 
+/* wspólne kółko: avatar, strzałka powrotu, znaczek AI */
+.ring {
+  width: var(--circle);
+  height: var(--circle);
+  flex: none;
+  border: var(--ring) solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+}
+.ring svg { display: block; width: 100%; height: 100%; }
+.ring svg { stroke-width: var(--ring); }
+.ring svg * { stroke-width: inherit; vector-effect: non-scaling-stroke; }
+
 .avatar {
   justify-self: start;
   display: block;
-  width: var(--circle-svg);
-  height: var(--circle-svg);
-  margin-left: calc((var(--circle) - var(--circle-svg)) / 2);
   transition: transform .2s;
 }
 .avatar:hover { transform: rotate(-8deg) scale(1.05); }
-.avatar svg { width: 100%; height: 100%; }
 
 .brand { text-align: center; text-decoration: none; }
 .brand-name {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-weight: 400;
-  font-size: clamp(28px, 4.6vw, 64px);
-  letter-spacing: .12em;
+  font-size: clamp(22px, 3.4vw, 48px);
+  letter-spacing: .02em;
   line-height: 1;
 }
 .brand-role {
@@ -175,34 +189,49 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 20px;
+  align-items: flex-start;
+  gap: clamp(6px, 1.2vh, 14px);
 }
-/* równe prostokąty, bez ramek: pełny kolor, zaokrąglenie, miękki cień */
+/* Typograficzne menu: duże słowa (Climate Crisis), na hover zielony pasek "wjeżdża" za słowo od lewej + strzałka.
+   Wymiary (font, padding) muszą zgadzać się z .page-title, żeby przejście na podstronę było płynne. */
 .menu-btn {
-  display: grid;
-  place-items: center;
-  height: clamp(60px, 8vh, 84px);
-  max-width: 420px;
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  padding: var(--title-pad);
   text-decoration: none;
   color: var(--ink);
+  font-family: var(--font-name);
+  font-size: var(--title-size);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.menu-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
   background: var(--green);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
-  transition: background .18s, transform .18s, box-shadow .18s;
+  border-radius: 12px;
+  z-index: -1;
+  transition: width .28s cubic-bezier(.3, .7, .3, 1);
 }
-.menu-btn span {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3vw, 42px);
-  letter-spacing: .14em;
+.menu-btn::after {
+  content: '→';
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: .7em;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity .2s, transform .28s cubic-bezier(.3, .7, .3, 1);
 }
-/* hover: lekkie "wciśnięcie" w dół, cień mniejszy i bliższy */
-.menu-btn:hover,
-.menu-btn:focus-visible {
-  background: var(--green-dark);
-  transform: translateY(3px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 4px 10px -6px rgba(60, 90, 40, .5);
-}
-.menu-btn:active { transform: translateY(5px); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.menu-btn:hover::before,
+.menu-btn:focus-visible::before { width: 100%; }
+.menu-btn:hover::after,
+.menu-btn:focus-visible::after { opacity: 1; transform: none; }
+.menu-btn:focus-visible { outline: none; }
 
 /* przejście po kliknięciu (js/menu-transition.js) */
 .landing.is-leaving .menu li:not(.is-chosen),
@@ -212,13 +241,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: opacity .16s ease;
   pointer-events: none;
 }
-/* wybrany przycisk: bez efektu hover, żeby stał dokładnie tam, skąd startuje tytuł na podstronie */
-.menu li.is-chosen .menu-btn {
-  transition: none;
-  transform: none;
-  background: var(--green);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
-}
+/* wybrany: pełny pasek, bez strzałki = dokładnie tak wygląda tytuł na podstronie */
+.menu li.is-chosen .menu-btn::before { width: 100%; transition: none; }
+.menu li.is-chosen .menu-btn::after { display: none; }
 
 .stage {
   position: relative;
@@ -238,13 +263,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================= */
 .no-ai {
   position: absolute;
-  left: calc(var(--circle-axis) - var(--circle-svg) / 2);
+  left: calc(var(--circle-axis) - var(--circle) / 2);
   bottom: 20px;
-  width: var(--circle-svg);
-  height: var(--circle-svg);
   z-index: 20;
 }
-.no-ai svg { width: 100%; height: 100%; }
 .no-ai[data-tip]::after { top: auto; bottom: calc(100% + 10px); left: 0; transform: none; }
 .no-ai[data-tip]:hover::after { transform: none; }
 
@@ -263,11 +285,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin-bottom: clamp(40px, 8vh, 110px);
 }
 .back-btn {
-  width: var(--circle);
-  height: var(--circle);
-  flex: none;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
   display: grid;
   place-items: center;
   transition: background .12s, color .12s, opacity .35s ease;
@@ -275,22 +292,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .back-btn:hover { background: var(--ink); color: var(--paper); }
 .back-btn svg { width: 28px; height: 28px; }
 
-/* Tytuł podstrony = ten sam zielony przycisk co na landingu (przycisk "zamienia się" w tytuł).
-   Wymiary i typografia muszą zgadzać się z .menu-btn, żeby przejście było płynne. */
+/* Tytuł podstrony = słowo z menu landingu z pełnym zielonym paskiem (słowo "zamienia się" w tytuł).
+   Font i padding muszą zgadzać się z .menu-btn, żeby przejście było płynne. */
 .page-title {
   margin: 0;
-  flex: 0 1 420px;
   min-width: 0;
-  height: clamp(60px, 8vh, 84px);
-  display: grid;
-  place-items: center;
+  padding: var(--title-pad);
   background: var(--green);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 18px -8px rgba(60, 90, 40, .45);
-  font-family: var(--font-display);
+  border-radius: 12px;
+  font-family: var(--font-name);
   font-weight: 400;
-  font-size: clamp(28px, 3vw, 42px);
-  letter-spacing: .14em;
+  font-size: var(--title-size);
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -520,7 +533,7 @@ html.fly-in .no-ai { opacity: 0; }
    ========================================================= */
 @media (max-width: 900px) {
   :root { --header-h: 120px; --line: 3px; }
-  :root { --circle: 48px; }
+  :root { --circle: 48px; --ring: 3px; }
   .flag { width: 44px; height: 28px; }
   .landing { grid-template-columns: 1fr; padding-bottom: 90px; }
   .menu { padding-top: 16px; }
@@ -532,7 +545,7 @@ html.fly-in .no-ai { opacity: 0; }
 
 @media (max-width: 560px) {
   .site-header { grid-template-columns: auto 1fr auto; gap: 8px; }
-  .brand-name { letter-spacing: .05em; }
+  .brand-name { letter-spacing: 0; }
   .lang { gap: 10px; }
 }
 

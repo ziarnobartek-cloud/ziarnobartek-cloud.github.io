@@ -3,10 +3,13 @@ import { applyLang, getLang, setLang } from './i18n.js';
 import { initAudioUnlock, playClick } from './sfx.js';
 
 const ICONS = {
-  avatar: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
-      <circle cx="50" cy="50" r="44"/>
-      <circle cx="50" cy="38" r="15"/>
-      <path d="M22 80c6-14 16-20 28-20s22 6 28 20"/>
+  // avatar i AI: bez zewnętrznego okręgu (rysuje go CSS .ring), zawartość przycięta do kółka
+  avatar: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round">
+      <defs><clipPath id="clip-avatar"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+      <g clip-path="url(#clip-avatar)">
+        <circle cx="50" cy="38" r="17"/>
+        <path d="M16 100c3-20 17-32 34-32s31 12 34 32"/>
+      </g>
     </svg>`,
   flagPL: `<svg viewBox="0 0 60 36"><rect x="2" y="2" width="56" height="32" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="2" y="18" width="56" height="16" fill="currentColor"/></svg>`,
   flagEN: `<svg viewBox="0 0 60 36">
@@ -22,9 +25,9 @@ const ICONS = {
     </svg>`,
   back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>`,
   noAI: `<svg viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="42" fill="#fff" stroke="#c0392b" stroke-width="8"/>
-      <text x="50" y="70" text-anchor="middle" font-family="Patrick Hand SC, sans-serif" font-size="60" fill="currentColor">AI</text>
-      <path d="M21 21L79 79" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/>
+      <defs><clipPath id="clip-noai"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+      <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="46" fill="currentColor">AI</text>
+      <path d="M0 0L100 100" stroke="currentColor" clip-path="url(#clip-noai)"/>
     </svg>`,
 };
 
@@ -40,7 +43,7 @@ function renderHeader() {
   if (!el) return;
   el.classList.add('site-header');
   el.innerHTML = `
-    <a class="avatar" href="o-mnie.html" data-i18n-attr="aria-label:nav.about">${ICONS.avatar}</a>
+    <a class="avatar ring" href="o-mnie.html" data-i18n-attr="aria-label:nav.about">${ICONS.avatar}</a>
     <a class="brand" href="index.html">
       <p class="brand-name">Bartłomiej Ziarno</p>
       <p class="brand-role" data-i18n="role"></p>
@@ -55,9 +58,13 @@ function renderHeader() {
   });
 }
 
+// znaczek "no AI" tylko tam, gdzie są prace (projekty, rysunki)
+const NO_AI_PAGES = ['projekty.html', 'rysunki.html'];
+
 function renderNoAI() {
+  if (!NO_AI_PAGES.includes(location.pathname.split('/').pop())) return;
   const badge = document.createElement('div');
-  badge.className = 'no-ai';
+  badge.className = 'no-ai ring';
   badge.setAttribute('role', 'img');
   badge.dataset.i18nAttr = 'data-tip:noai;aria-label:noai';
   badge.innerHTML = ICONS.noAI;
@@ -71,7 +78,7 @@ function renderSubnav() {
   const current = location.pathname.split('/').pop();
 
   nav.innerHTML = `
-    <a class="back-btn" href="index.html" data-sfx data-i18n-attr="aria-label:nav.back">${ICONS.back}</a>
+    <a class="back-btn ring" href="index.html" data-sfx data-i18n-attr="aria-label:nav.back">${ICONS.back}</a>
     <h1 class="page-title" data-i18n="${nav.dataset.title}"></h1>
     <button class="burger" data-sfx aria-expanded="false" aria-controls="drawer" data-i18n-attr="aria-label:nav.menu">
       <span></span><span></span><span></span>

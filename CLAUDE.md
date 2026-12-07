@@ -41,12 +41,15 @@ assets/models|img|sfx pliki
 - Elementy z hover-dźwiękiem dostają atrybut `data-sfx`.
 - Header i pasek podstron generuje `main.js`. Nowa podstrona: skopiuj `kontakt.html`, ustaw `data-title-key` na `<body>` i `data-title` na `<nav class="subnav">`, dodaj ją do `PAGES` w `main.js`.
 - Kolory/fonty tylko przez zmienne CSS z `:root`.
+- Fonty (Google Fonts): nazwisko w headerze = Climate Crisis (`--font-name`), cała reszta = DM Sans (`--font-display`, `--font-body`).
 - Wszystko responsywne (breakpointy 900px i 560px). Hover nie istnieje na dotyku: każda interakcja hover musi mieć odpowiednik tap.
 - Szanuj `prefers-reduced-motion`.
 - Przyciski: nowoczesne, kolor `--green` = kolor pasków na bluzie Jurka, czarny tekst, zaokrąglone, miękki cień, BEZ grubych czarnych ramek.
 - Tło: bardzo lekki ciepły gradient `--bg-gradient` (na `html`), sugeruje przestrzeń.
 - Zawsze jasny motyw: `color-scheme: only light` w CSS + `<meta name="color-scheme" content="only light">` w każdym HTML (wyłącza auto-dark w przeglądarkach na telefonach).
 - Landing: przyciski i Jurek wyśrodkowani w pionie (Jurek przez lens shift + zoom w `landing-scene.js`). Kot ukryty (`ACTORS.cat.hidden`). Linia pod headerem cienka (`--line`).
+- Kółka po lewej (avatar, strzałka, znaczek AI) = klasa `.ring`: jeden rozmiar `--circle`, jedna grubość `--ring` (obwódka i kreski ikon), bez tła. Znaczek AI tylko na Projekty i Rysunki (`NO_AI_PAGES` w `main.js`).
+- Menu landingu: duże słowa Climate Crisis, zielony pasek na hover; tytuł podstrony = to samo słowo z pełnym paskiem (`--title-size`, `--title-pad`).
 - Światłocień w 3D realistyczny (MeshStandardMaterial + `lighting.js`), NIE komiksowy/toon.
 
 ## Modele 3D
@@ -67,8 +70,7 @@ assets/models|img|sfx pliki
    - interaktywny three.js jako nawigacja po umiejętnościach: background/environment design, storyboarding i kadrowanie, character design, modelowanie i retopologia, teksturowanie, rigging, animacja.
 3. Podstrony "Environment design" i "Projekt robota" w tym samym szablonie. Linki w kartach `projekty.html` (teraz `href="#"`).
 4. Sekcja wideo: docelowo 3-minutowa animacja (praca licencjacka); na razie kilka kilkusekundowych animacji pokazowych (`<video muted loop playsinline>` + poster).
-5. Prawdziwe dane w `kontakt.html`, CV w `o-mnie.html`, rysunki w `js/rysunki.js`.
+5. Kontakt: e-mail i telefon wpisane; Instagram/LinkedIn do dodania później. CV w `o-mnie.html`, rysunki w `js/rysunki.js`.
 6. Modele: głowa (`o-mnie.html` -> `data-model` na `.about-photo`), telefon (`PHONE.url` w `phone-scene.js`, klipy `ring` / `pickup`).
-7. Własny lettering z Procreate (SVG) zamiast fontu Patrick Hand SC w nazwisku i przyciskach.
 8. Optymalizacja: gltf-transform (Draco/Meshopt, KTX2), lazy loading modeli, preload hero modelu, meta OG, favicon.
 9. Deploy (GitHub Pages / Netlify / Cloudflare Pages).
